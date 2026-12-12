@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS cricintel;
+USE cricintel;
+DROP TABLE IF EXISTS deliveries;
+DROP TABLE IF EXISTS matches;
+DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS teams;
+CREATE TABLE teams(team_id INT PRIMARY KEY,team_name VARCHAR(80) NOT NULL UNIQUE);
+CREATE TABLE players(player_id INT PRIMARY KEY,player_name VARCHAR(80) NOT NULL,team_id INT NOT NULL,role VARCHAR(20) NOT NULL,FOREIGN KEY(team_id) REFERENCES teams(team_id));
+CREATE TABLE matches(match_id INT PRIMARY KEY,season INT NOT NULL,match_date DATE NOT NULL,team1_id INT NOT NULL,team2_id INT NOT NULL,toss_winner_id INT NOT NULL,toss_decision ENUM('bat','field') NOT NULL,winner_id INT NOT NULL,venue VARCHAR(100) NOT NULL,FOREIGN KEY(team1_id) REFERENCES teams(team_id),FOREIGN KEY(team2_id) REFERENCES teams(team_id),FOREIGN KEY(toss_winner_id) REFERENCES teams(team_id),FOREIGN KEY(winner_id) REFERENCES teams(team_id),CHECK(team1_id<>team2_id),CHECK(winner_id IN(team1_id,team2_id)),CHECK(toss_winner_id IN(team1_id,team2_id)));
+CREATE TABLE deliveries(delivery_id INT PRIMARY KEY,match_id INT NOT NULL,innings TINYINT NOT NULL,over_number TINYINT NOT NULL,ball_number TINYINT NOT NULL,batting_team_id INT NOT NULL,batter_id INT NOT NULL,bowler_id INT NOT NULL,batsman_runs TINYINT NOT NULL,extra_runs TINYINT NOT NULL,extra_type ENUM('none','wide','no_ball','bye','leg_bye') NOT NULL,is_wicket BOOLEAN NOT NULL,wicket_type ENUM('none','bowled','caught','lbw','run_out','stumped') NOT NULL,FOREIGN KEY(match_id) REFERENCES matches(match_id),FOREIGN KEY(batting_team_id) REFERENCES teams(team_id),FOREIGN KEY(batter_id) REFERENCES players(player_id),FOREIGN KEY(bowler_id) REFERENCES players(player_id),CHECK(innings IN(1,2)),CHECK(over_number BETWEEN 0 AND 19),CHECK(batsman_runs BETWEEN 0 AND 6 AND extra_runs BETWEEN 0 AND 6));
+CREATE INDEX idx_delivery_match ON deliveries(match_id,innings,over_number);
+CREATE INDEX idx_delivery_batter ON deliveries(batter_id);
+CREATE INDEX idx_delivery_bowler ON deliveries(bowler_id);
