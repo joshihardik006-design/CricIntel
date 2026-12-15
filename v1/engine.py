@@ -38,7 +38,7 @@ def ingest(conn, match_id, doc):
     conn.execute("INSERT INTO matches VALUES (?,?,?,?,?,?,?)",
                  (match_id,str(info["season"]),str(info["dates"][0]),
                   info.get("venue"),teams[0],teams[1],info.get("outcome",{}).get("winner")))
-    for i, innings in enumerate(doc["innings"],1):
+    for i, innings in enumerate(doc.get("innings",[]),1):
         if innings.get("super_over"):
             continue
         seq = 0
@@ -47,7 +47,8 @@ def ingest(conn, match_id, doc):
                 seq += 1
                 e = d.get("extras",{})
                 r = d["runs"]
-                assert r["batter"] + r["extras"] == r["total"], "Run total mismatch"
+                if r["batter"] + r["extras"] != r["total"]:
+                    raise ValueError(f"Run total mismatch in {match_id}")
                 batter,bowler,non = (registry[d[k]] for k in ("batter","bowler","non_striker"))
                 boundary = r["batter"] if r["batter"] in (4,6) and not r.get("non_boundary") else 0
                 conn.execute("INSERT INTO balls VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
