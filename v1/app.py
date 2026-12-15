@@ -35,7 +35,7 @@ with closing(sqlite3.connect(DB)) as conn:
         batter = st.selectbox("Batter",list(players),format_func=lambda x: players[x]+" ("+x+")")
         bowler = st.selectbox("Bowler",list(players),format_func=lambda x: players[x]+" ("+x+")")
         cols,rows = query(conn,"matchup",season,batter,bowler)
-    st.dataframe([dict(zip(cols,r)) for r in rows],use_container_width=True,hide_index=True)
+    st.dataframe([dict(zip(cols,r)) for r in rows],width="stretch",hide_index=True)
     if not rows:
         st.info("No records for these filters.")
     st.caption("Super overs excluded. Undefined averages and rates are blank. Coverage follows the imported archive; totals may differ from official records.")
